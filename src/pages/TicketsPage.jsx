@@ -1,34 +1,45 @@
 import { useState, useEffect } from 'react'
-import FanProfile from '../components/FanProfile'
 
-const GAMES = [
+const PACKAGES = [
   {
     id: 1, match: 96,
+    label: 'Best Match',
+    title: 'SuperSonics vs Chicago Bulls',
+    desc: 'High-energy rivalry game — the matchup you have been waiting for.',
     date: 'Sat, Nov 15 · 7:30 PM',
-    home: 'Seattle SuperSonics', away: 'Chicago Bulls',
-    venue: 'KeyArena, Seattle', price: '$89',
-    label: 'Best Match', highlight: 'High-energy rivalry game',
+    venue: 'KeyArena, Seattle',
+    price: '$89',
+    priceNote: 'from / ticket',
   },
   {
     id: 2, match: 88,
+    label: 'Northwest Rival',
+    title: 'SuperSonics vs Portland Trail Blazers',
+    desc: 'Fast-paced divisional matchup — always competitive.',
     date: 'Thu, Nov 20 · 8:00 PM',
-    home: 'Seattle SuperSonics', away: 'Portland Trail Blazers',
-    venue: 'KeyArena, Seattle', price: '$62',
-    label: 'Northwest Rival', highlight: 'Fast-paced divisional matchup',
+    venue: 'KeyArena, Seattle',
+    price: '$62',
+    priceNote: 'from / ticket',
   },
   {
     id: 3, match: 74,
+    label: 'Premium',
+    title: 'SuperSonics vs LA Lakers',
+    desc: 'High-profile West Coast showdown — premium seating available.',
     date: 'Fri, Nov 28 · 6:00 PM',
-    home: 'Seattle SuperSonics', away: 'LA Lakers',
-    venue: 'KeyArena, Seattle', price: '$115',
-    label: 'Premium', highlight: 'High-profile West Coast showdown',
+    venue: 'KeyArena, Seattle',
+    price: '$115',
+    priceNote: 'from / ticket',
   },
   {
     id: 4, match: 68,
+    label: 'Great Value',
+    title: 'SuperSonics vs Utah Jazz',
+    desc: 'Defensive chess match — perfect family night out.',
     date: 'Sat, Dec 6 · 7:00 PM',
-    home: 'Seattle SuperSonics', away: 'Utah Jazz',
-    venue: 'KeyArena, Seattle', price: '$55',
-    label: 'Great Value', highlight: 'Defensive chess match',
+    venue: 'KeyArena, Seattle',
+    price: '$55',
+    priceNote: 'from / ticket',
   },
 ]
 
@@ -41,25 +52,24 @@ function TicketCard({ game, delay }) {
 
   return (
     <div className="ticket-card anim-fadeUp" style={{ animationDelay: `${delay}ms` }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem' }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
           <div className="ticket-label">{game.label}</div>
-          <div className="ticket-title">{game.home} vs {game.away}</div>
-          <div className="ticket-meta">{game.date}</div>
+          <div className="ticket-title">{game.title}</div>
+          <div className="ticket-meta" style={{ marginTop: '3px' }}>{game.date}</div>
           <div className="ticket-meta">{game.venue}</div>
+          <div style={{ marginTop: '0.55rem', fontSize: '0.72rem', color: 'var(--text-muted)', fontStyle: 'italic', lineHeight: 1.5 }}>
+            {game.desc}
+          </div>
         </div>
-        <div style={{ textAlign: 'right' }}>
-          <div className="ticket-price">{game.price}</div>
-          <div className="ticket-meta">from / ticket</div>
+        <div style={{ textAlign: 'right', flexShrink: 0 }}>
+          <div className="ticket-price" style={{ color: 'var(--green)' }}>{game.price}</div>
+          <div className="ticket-meta">{game.priceNote}</div>
         </div>
       </div>
 
-      <div style={{ marginTop: '0.6rem', fontSize: '0.67rem', color: 'rgba(255,255,255,0.5)', fontStyle: 'italic' }}>
-        ⚡ {game.highlight}
-      </div>
-
-      <div style={{ marginTop: '0.85rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+      <div style={{ marginTop: '0.9rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '5px' }}>
           <span style={{ fontSize: '0.6rem', color: 'var(--text-muted)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
             AI Match Score
           </span>
@@ -79,95 +89,107 @@ function TicketCard({ game, delay }) {
 
 export default function TicketsPage() {
   return (
-    <div
-      className="page-scroll"
-      style={{ background: 'var(--navy)', paddingBottom: '3rem' }}
-    >
+    <div className="page-scroll" style={{ paddingBottom: '3rem' }}>
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem 1.5rem 0' }}>
 
-        {/* ── Fan profile banner ─────────────────────────── */}
+        {/* ── Fan Profile Card ───────────────────────────── */}
         <div
-          className="glass glass-green anim-fadeUp"
+          className="anim-fadeUp"
           style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            gap: '1.25rem', padding: '1.1rem 1.4rem', marginBottom: '1.75rem',
-            flexWrap: 'wrap',
+            background: 'var(--bg)',
+            border: '1px solid var(--border)',
+            borderRadius: '14px',
+            padding: '1.25rem 1.4rem',
+            marginBottom: '1.75rem',
+            boxShadow: 'var(--shadow-sm)',
+            display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between',
+            gap: '1.25rem', flexWrap: 'wrap',
           }}
         >
-          {/* Left: fan details */}
+          {/* Left: avatar + details */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            {/* Avatar circle */}
             <div style={{
-              width: '48px', height: '48px', borderRadius: '50%', flexShrink: 0,
-              background: 'linear-gradient(135deg, var(--green) 0%, #007a3d 100%)',
+              width: '50px', height: '50px', borderRadius: '50%', flexShrink: 0,
+              background: 'linear-gradient(135deg, var(--green) 0%, #005f2b 100%)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: '1.1rem', fontWeight: 900, color: '#000',
+              fontSize: '1rem', fontWeight: 900, color: '#fff',
+              boxShadow: '0 2px 8px rgba(0,132,61,0.3)',
             }}>
               AC
             </div>
             <div>
-              <div style={{ fontSize: '1rem', fontWeight: 700, color: '#fff', lineHeight: 1.2 }}>Alex Chen</div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '1px' }}>24 · Chicago, IL</div>
-              <div style={{ display: 'flex', gap: '6px', marginTop: '6px', flexWrap: 'wrap' }}>
-                <span className="fan-badge">🎧 Concert-goer</span>
-                <span className="fan-badge">⚡ High-energy games</span>
+              <div style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text)', lineHeight: 1.2 }}>Alex Chen</div>
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px' }}>24 · Chicago, IL</div>
+              <div style={{ display: 'flex', gap: '6px', marginTop: '8px', flexWrap: 'wrap' }}>
+                <span className="fan-badge">Weekend Games</span>
+                <span className="fan-badge">Family Buyer</span>
+                <span className="fan-badge">Mid-tier Pricing</span>
               </div>
             </div>
           </div>
 
-          {/* Right: budget + AI note */}
-          <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '0.6rem', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '3px' }}>
+          {/* Right: budget */}
+          <div style={{
+            background: 'var(--surface)',
+            border: '1px solid var(--border-soft)',
+            borderRadius: '10px', padding: '0.75rem 1rem',
+            textAlign: 'right',
+          }}>
+            <div style={{ fontSize: '0.58rem', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '3px' }}>
               Budget
             </div>
-            <div style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--yellow)', lineHeight: 1 }}>
+            <div style={{ fontSize: '1.4rem', fontWeight: 900, color: 'var(--text)', lineHeight: 1 }}>
               $120
             </div>
             <div style={{ fontSize: '0.63rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-              AI matched 4 upcoming games
+              AI matched 4 games
             </div>
           </div>
         </div>
 
         {/* ── Page heading ───────────────────────────────── */}
-        <div style={{ marginBottom: '1.25rem' }} className="anim-fadeUp" style={{ animationDelay: '80ms' }}>
-          <p style={{
-            fontSize: '0.62rem', letterSpacing: '0.22em', textTransform: 'uppercase',
-            color: 'var(--green)', fontWeight: 700, marginBottom: '0.3rem'
-          }}>
-            AI-Curated For You
-          </p>
-          <h2 style={{ fontSize: '1.6rem', fontWeight: 900, color: '#fff', lineHeight: 1.15, margin: 0 }}>
-            Recommended Games
-          </h2>
-          <p style={{ marginTop: '0.35rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-            Ranked by AI match score — high-energy, fast-paced matchups within Alex's $120 budget.
+        <div style={{ marginBottom: '1.25rem' }} className="anim-fadeUp">
+          <p className="section-eyebrow">AI-Curated For You</p>
+          <h2 className="section-title">Recommended Packages</h2>
+          <p className="section-sub">
+            Ranked by AI match score — high-energy matchups within Alex's $120 budget.
           </p>
         </div>
 
         {/* ── Ticket cards ───────────────────────────────── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          {GAMES.map((g, i) => <TicketCard key={g.id} game={g} delay={i * 80} />)}
+          {PACKAGES.map((g, i) => <TicketCard key={g.id} game={g} delay={i * 80} />)}
         </div>
 
-        {/* ── Bottom CTA ─────────────────────────────────── */}
+        {/* ── Suggested offers banner ─────────────────────── */}
         <div
-          className="glass glass-green anim-fadeUp"
+          className="anim-fadeUp"
           style={{
-            marginTop: '1.75rem', padding: '1.1rem 1.4rem',
+            marginTop: '1.75rem',
+            background: 'var(--green-light)',
+            border: '1px solid var(--green-border)',
+            borderRadius: '14px',
+            padding: '1.1rem 1.4rem',
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            gap: '1rem', flexWrap: 'wrap', animationDelay: '360ms'
+            gap: '1rem', flexWrap: 'wrap',
+            animationDelay: '360ms',
           }}
         >
           <div>
-            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#fff' }}>
+            <div style={{ fontSize: '0.6rem', fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--green)', marginBottom: '3px' }}>
+              Based on your preferences
+            </div>
+            <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text)' }}>
               Want something more specific?
             </div>
-            <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px' }}>
               Tell Sideline AI your preferred date, opponent, or budget.
             </div>
           </div>
-          <button className="cta-tickets" style={{ whiteSpace: 'nowrap' }}>
+          <button
+            className="cta-tickets"
+            style={{ whiteSpace: 'nowrap' }}
+          >
             Ask Sideline AI →
           </button>
         </div>

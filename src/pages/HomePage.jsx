@@ -1,274 +1,321 @@
+import ibmLogo from '../assets/IBM.svg'
+import ssLogo  from '../assets/sslogo.png'
 import highlightsVideo from '../assets/highlights.mov'
+import mockVideo from '../assets/mock-recording.mov'
+import { useState } from 'react'
+
+/* ── Story bubble data ─────────────────────────────────── */
+const STORIES = [
+  { id: 1, label: 'GAME 1',    sub: 'Day 1 Live',           live: true,  green: true  },
+  { id: 2, label: null,        sub: 'Payton vs. MJ',        live: true,  green: false, initials: 'GP' },
+  { id: 3, label: 'ARENA',     sub: 'Around the Court',     live: false, green: false },
+  { id: 4, label: null,        sub: 'Kemp Highlights',      live: false, green: false, initials: 'SK' },
+  { id: 5, label: null,        sub: 'Sonics vs. Jazz',      live: false, green: false, initials: 'SJ' },
+]
+
+/* ── Featured cards ─────────────────────────────────────── */
+const FEATURED = [
+  { id: 1, title: 'Payton steals the show',     tag: 'GAME RECAP' },
+  { id: 2, title: 'Kemp\'s monster dunk',       tag: 'HIGHLIGHTS' },
+  { id: 3, title: 'KeyArena sold out tonight',  tag: 'NEWS' },
+  { id: 4, title: 'AI match analysis: SEA 96',  tag: 'INSIGHTS' },
+]
+
+function StoryBubble({ story, onNavigate }) {
+  return (
+    <button
+      onClick={() => onNavigate('experience')}
+      style={{
+        display: 'flex', flexDirection: 'column', alignItems: 'center',
+        gap: '6px', background: 'none', border: 'none', cursor: 'pointer',
+        padding: '0 4px', flexShrink: 0, width: '72px',
+      }}
+    >
+      {/* Circle */}
+      <div style={{
+        width: '60px', height: '60px', borderRadius: '50%',
+        border: `2.5px solid ${story.live ? '#dc2626' : story.green ? '#00843d' : '#e5e7eb'}`,
+        padding: '2px', position: 'relative', flexShrink: 0,
+      }}>
+        <div style={{
+          width: '100%', height: '100%', borderRadius: '50%',
+          background: story.green
+            ? 'linear-gradient(135deg, #00843d 0%, #003d1f 100%)'
+            : 'linear-gradient(135deg, #3a3a3a 0%, #1a1a1a 100%)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          overflow: 'hidden', position: 'relative',
+        }}>
+          {story.label ? (
+            <span style={{ fontSize: '0.62rem', fontWeight: 900, color: '#fff', letterSpacing: '0.04em', textAlign: 'center', lineHeight: 1.1 }}>
+              {story.label}
+            </span>
+          ) : (
+            <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#fff' }}>{story.initials}</span>
+          )}
+          {/* LIVE badge */}
+          {story.live && (
+            <div style={{
+              position: 'absolute', bottom: '2px', left: '50%', transform: 'translateX(-50%)',
+              background: '#dc2626', borderRadius: '3px', padding: '1px 5px',
+              fontSize: '0.48rem', fontWeight: 800, color: '#fff', letterSpacing: '0.08em',
+              whiteSpace: 'nowrap',
+            }}>
+              LIVE
+            </div>
+          )}
+        </div>
+      </div>
+      {/* Label below */}
+      <span style={{
+        fontSize: '0.62rem', color: '#1f2328', fontWeight: 500,
+        textAlign: 'center', lineHeight: 1.3, width: '68px',
+        overflow: 'hidden', display: '-webkit-box',
+        WebkitLineClamp: 2, WebkitBoxOrient: 'vertical',
+      }}>
+        {story.sub}
+      </span>
+    </button>
+  )
+}
 
 export default function HomePage({ onNavigate }) {
+  const [activeTab, setActiveTab] = useState('latest')
+
   return (
-    <div style={{ height: '100svh', overflow: 'hidden auto', background: '#000' }}>
+    <div style={{
+      height: 'calc(100svh - 60px)', overflow: 'hidden auto',
+      background: '#fff', paddingTop: '56px', marginBottom: '60px',
+    }}>
 
-      {/* ════════════════════════════════════════════════════
-          HERO — full-screen highlights video
-          ════════════════════════════════════════════════════ */}
-      <section style={{
-        position: 'relative', height: '100svh',
-        display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center',
-        textAlign: 'center', overflow: 'hidden',
+      {/* ══════════════════════════════════════════════════════
+          DATE / SEASON STRIP  (below fixed top-header)
+          ══════════════════════════════════════════════════════ */}
+      <div style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        padding: '0.7rem 1.1rem 0.5rem',
+        borderBottom: '1px solid var(--border-soft)',
+        background: '#fff',
       }}>
-
-        {/* Video background */}
-        <video
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-          src={highlightsVideo}
-          autoPlay muted loop playsInline
-        />
-
-        {/* Layered overlay: dark top for nav, lighter mid, dark bottom for text */}
-        <div style={{
-          position: 'absolute', inset: 0, pointerEvents: 'none',
-          background: 'linear-gradient(to bottom, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.2) 35%, rgba(0,0,0,0.3) 60%, rgba(0,0,0,0.88) 100%)',
-        }} />
-
-        {/* Subtle green tint at bottom */}
-        <div style={{
-          position: 'absolute', bottom: 0, left: 0, right: 0, height: '35%', pointerEvents: 'none',
-          background: 'linear-gradient(to top, rgba(0,30,15,0.55) 0%, transparent 100%)',
-        }} />
-
-        {/* Content */}
-        <div style={{ position: 'relative', zIndex: 2, padding: '0 1.5rem', maxWidth: '720px' }}>
-
-          {/* Season badge */}
-          <div className="anim-fadeUp" style={{
-            display: 'inline-flex', alignItems: 'center', gap: '8px',
-            background: 'rgba(0,212,110,0.12)', border: '1px solid rgba(0,212,110,0.35)',
-            borderRadius: '20px', padding: '5px 14px', marginBottom: '1.5rem',
-            animationDelay: '0ms',
-          }}>
-            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--green)', animation: 'insightBlink 1.2s ease infinite', display: 'inline-block' }} />
-            <span style={{ fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.2em', color: 'var(--green)', textTransform: 'uppercase' }}>
-              Seattle SuperSonics · 2025–26 Season
-            </span>
-          </div>
-
-          {/* Headline */}
-          <h1 className="anim-fadeUp" style={{
-            fontSize: 'clamp(2.8rem, 9vw, 6rem)',
-            fontWeight: 900, letterSpacing: '-0.04em', lineHeight: 0.95,
-            color: '#fff', margin: '0 0 1.4rem',
-            textShadow: '0 4px 40px rgba(0,0,0,0.6)',
-            animationDelay: '70ms',
-          }}>
-            The Sonics<br />
-            <span style={{ color: 'var(--green)' }}>Are Back.</span>
-          </h1>
-
-          {/* Sub-headline */}
-          <p className="anim-fadeUp" style={{
-            fontSize: 'clamp(0.9rem, 2vw, 1.1rem)',
-            color: 'rgba(255,255,255,0.75)', maxWidth: '500px',
-            lineHeight: 1.7, margin: '0 auto 2.25rem',
-            animationDelay: '140ms',
-          }}>
-            Seattle basketball is back — and it's smarter than ever.
-            Watch live games, ask Sideline AI anything, and get tickets
-            tailored to you in real time.
-          </p>
-
-          {/* CTAs */}
-          <div className="anim-fadeUp" style={{
-            display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center',
-            animationDelay: '200ms',
-          }}>
-            <button
-              onClick={() => onNavigate('experience')}
-              style={{
-                background: 'var(--green)', color: '#000',
-                border: 'none', borderRadius: '10px',
-                padding: '0.75rem 1.75rem',
-                fontSize: '0.88rem', fontWeight: 800, cursor: 'pointer',
-                boxShadow: '0 0 24px rgba(0,212,110,0.5)',
-                transition: 'transform 0.15s, box-shadow 0.2s',
-                letterSpacing: '0.02em',
-              }}
-              onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.04)'; e.currentTarget.style.boxShadow = '0 0 36px rgba(0,212,110,0.7)' }}
-              onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.boxShadow = '0 0 24px rgba(0,212,110,0.5)' }}
-            >
-              Watch Live Game →
-            </button>
-            <button
-              onClick={() => onNavigate('tickets')}
-              style={{
-                background: 'rgba(255,255,255,0.08)', color: '#fff',
-                border: '1px solid rgba(255,255,255,0.22)', borderRadius: '10px',
-                padding: '0.75rem 1.75rem',
-                fontSize: '0.88rem', fontWeight: 700, cursor: 'pointer',
-                backdropFilter: 'blur(8px)',
-                transition: 'border-color 0.2s, background 0.2s',
-              }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(0,212,110,0.5)'; e.currentTarget.style.background = 'rgba(0,212,110,0.1)' }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.22)'; e.currentTarget.style.background = 'rgba(255,255,255,0.08)' }}
-            >
-              Get Tickets
-            </button>
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <img src={ssLogo} alt="Seattle SuperSonics" style={{ height: '30px', width: 'auto', display: 'block' }} />
+          <span style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--text)', letterSpacing: '-0.01em' }}>
+            Oct 28 – Apr 13 · 2025–26
+          </span>
         </div>
+        <img src={ibmLogo} alt="IBM" style={{ height: '14px', opacity: 0.75 }} />
+      </div>
 
-        {/* Scroll chevron */}
-        <div style={{
-          position: 'absolute', bottom: '1.75rem', left: '50%', transform: 'translateX(-50%)',
-          display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px',
-          color: 'rgba(255,255,255,0.35)', zIndex: 2,
-        }}>
-          <span style={{ fontSize: '0.58rem', letterSpacing: '0.18em', textTransform: 'uppercase' }}>Scroll</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-            style={{ animation: 'fadeUp 1.3s ease infinite alternate' }}>
-            <polyline points="6 9 12 15 18 9" />
+      {/* ══════════════════════════════════════════════════════
+          LATEST / LIVE TAB STRIP
+          ══════════════════════════════════════════════════════ */}
+      <div style={{
+        display: 'flex', alignItems: 'center',
+        gap: '0', paddingLeft: '1.1rem',
+        borderBottom: '1px solid var(--border)',
+        background: '#fff',
+      }}>
+        {/* Latest tab */}
+        <button
+          onClick={() => setActiveTab('latest')}
+          style={{
+            background: 'none', border: 'none', cursor: 'pointer',
+            padding: '0.75rem 0.2rem',
+            marginRight: '1.25rem',
+            fontSize: '1rem', fontWeight: 700,
+            color: activeTab === 'latest' ? 'var(--green)' : 'var(--text-muted)',
+            borderBottom: activeTab === 'latest' ? '2.5px solid var(--green)' : '2.5px solid transparent',
+            transition: 'color 0.15s',
+            letterSpacing: '-0.01em',
+          }}
+        >
+          Latest
+        </button>
+
+        {/* ● LIVE pill + Video and Radio */}
+        <button
+          onClick={() => setActiveTab('live')}
+          style={{
+            display: 'flex', alignItems: 'center', gap: '6px',
+            background: 'none', border: 'none', cursor: 'pointer',
+            padding: '0.75rem 0',
+            borderBottom: activeTab === 'live' ? '2.5px solid var(--green)' : '2.5px solid transparent',
+          }}
+        >
+          <span style={{
+            display: 'inline-flex', alignItems: 'center', gap: '4px',
+            background: '#00843d', borderRadius: '20px',
+            padding: '2px 8px 2px 5px',
+            fontSize: '0.72rem', fontWeight: 700, color: '#fff',
+            letterSpacing: '0.04em',
+          }}>
+            <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#fff', flexShrink: 0 }} />
+            LIVE
+          </span>
+          <span style={{
+            fontSize: '1rem', fontWeight: activeTab === 'live' ? 700 : 500,
+            color: activeTab === 'live' ? 'var(--green)' : 'var(--text-muted)',
+            letterSpacing: '-0.01em',
+          }}>
+            Video and Radio
+          </span>
+        </button>
+      </div>
+
+      {/* ══════════════════════════════════════════════════════
+          STORY BUBBLES — horizontal scroll
+          ══════════════════════════════════════════════════════ */}
+      <div style={{
+        background: '#f7f8fa',
+        borderBottom: '1px solid var(--border)',
+        padding: '0.85rem 1.1rem',
+        overflowX: 'auto', overflowY: 'hidden',
+        display: 'flex', gap: '0.25rem',
+        scrollbarWidth: 'none',
+        WebkitOverflowScrolling: 'touch',
+      }}>
+        {STORIES.map(s => (
+          <StoryBubble key={s.id} story={s} onNavigate={onNavigate} />
+        ))}
+      </div>
+
+      {/* ══════════════════════════════════════════════════════
+          DARK GREEN FEATURED SECTION
+          ══════════════════════════════════════════════════════ */}
+      <div style={{
+        background: '#0d2b1a',
+        padding: '2rem 0 1.25rem',
+        position: 'relative',
+      }}>
+        {/* Decorative four-point star — top */}
+        <div style={{ textAlign: 'center', marginBottom: '0.6rem' }}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#f0b429" style={{ opacity: 0.9 }}>
+            <path d="M12 2 L13.5 10.5 L22 12 L13.5 13.5 L12 22 L10.5 13.5 L2 12 L10.5 10.5 Z"/>
           </svg>
         </div>
-      </section>
 
-      {/* ════════════════════════════════════════════════════
-          FEATURE SECTION
-          ════════════════════════════════════════════════════ */}
-      <section style={{
-        background: 'var(--navy)',
-        padding: '4rem 1.5rem',
-      }}>
-        <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-
-          {/* Section header */}
-          <div className="anim-fadeUp" style={{ marginBottom: '2rem', textAlign: 'center' }}>
-            <p style={{
-              fontSize: '0.62rem', letterSpacing: '0.28em', textTransform: 'uppercase',
-              color: 'var(--green)', fontWeight: 700, marginBottom: '0.5rem',
-            }}>
-              Built for Sonics fans
-            </p>
-            <h2 style={{ fontSize: 'clamp(1.5rem, 4vw, 2.25rem)', fontWeight: 900, color: '#fff', margin: 0, lineHeight: 1.1 }}>
-              A new way to experience<br />Seattle basketball
-            </h2>
-          </div>
-
-          {/* Cards */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '1rem',
-          }}>
-            {[
-              {
-                icon: '🎥',
-                title: 'Watch & Ask Live',
-                desc: 'Stream live Sonics games and chat with Sideline AI in real time — play breakdowns, player reads, and momentum shifts as they happen.',
-                tab: 'experience',
-                cta: 'Open Game View',
-              },
-              {
-                icon: '🎟️',
-                title: 'Your Tickets, Matched',
-                desc: 'AI learns your vibe — budget, energy level, location — and surfaces the right seats for the right game. No hunting required.',
-                tab: 'tickets',
-                cta: 'Find My Tickets',
-              },
-              {
-                icon: '📊',
-                title: 'Next-Gen Insights',
-                desc: "Shot tracking, player speed, play-type classification. The same analytics powering the league's top broadcast teams — right in your pocket.",
-                tab: 'insights',
-                cta: 'See the Data',
-              },
-            ].map((f, i) => (
-              <div
-                key={f.title}
-                className="anim-fadeUp"
-                onClick={() => onNavigate(f.tab)}
-                style={{
-                  background: 'rgba(4,12,28,0.85)',
-                  border: '1px solid rgba(255,255,255,0.08)',
-                  borderRadius: '14px', padding: '1.5rem',
-                  cursor: 'pointer',
-                  transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.15s',
-                  animationDelay: `${i * 80}ms`,
-                }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(0,212,110,0.3)'; e.currentTarget.style.boxShadow = '0 0 24px rgba(0,212,110,0.1)'; e.currentTarget.style.transform = 'translateY(-2px)' }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'; e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.transform = 'translateY(0)' }}
-              >
-                <div style={{ fontSize: '1.65rem', marginBottom: '0.85rem' }}>{f.icon}</div>
-                <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#fff', marginBottom: '0.45rem' }}>{f.title}</div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: 1.65, marginBottom: '1.1rem' }}>{f.desc}</div>
-                <div style={{ fontSize: '0.72rem', color: 'var(--green)', fontWeight: 700 }}>{f.cta} →</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════════════════════
-          ROSTER STRIP
-          ════════════════════════════════════════════════════ */}
-      <section style={{
-        background: 'rgba(0,0,0,0.6)',
-        borderTop: '1px solid rgba(255,255,255,0.06)',
-        borderBottom: '1px solid rgba(255,255,255,0.06)',
-        padding: '1.1rem 1.5rem',
-      }}>
-        <div style={{
-          maxWidth: '900px', margin: '0 auto',
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          flexWrap: 'wrap', gap: '0.75rem',
+        <h2 style={{
+          textAlign: 'center', color: '#fff',
+          fontSize: '2rem', fontWeight: 900,
+          letterSpacing: '0.12em', textTransform: 'uppercase',
+          margin: '0 0 0.6rem',
         }}>
-          <span style={{ fontSize: '0.6rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--green)', fontWeight: 700 }}>
-            Tonight · vs Chicago Bulls · 7:30 PM PT
-          </span>
-          <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
-            {[
-              { name: 'Gary Payton', role: 'PG · #20' },
-              { name: 'Shawn Kemp', role: 'PF · #40' },
-              { name: 'Detlef Schrempf', role: 'SF · #11' },
-              { name: 'Hersey Hawkins', role: 'SG · #33' },
-            ].map(p => (
-              <div key={p.name} style={{ display: 'flex', flexDirection: 'column' }}>
-                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#fff' }}>{p.name}</span>
-                <span style={{ fontSize: '0.6rem', color: 'var(--text-muted)' }}>{p.role}</span>
-              </div>
-            ))}
-          </div>
-          <button
-            onClick={() => onNavigate('experience')}
-            style={{
-              background: 'var(--green)', color: '#000', border: 'none',
-              borderRadius: '7px', padding: '0.45rem 1rem',
-              fontSize: '0.72rem', fontWeight: 800, cursor: 'pointer',
-              boxShadow: '0 0 12px rgba(0,212,110,0.4)',
-              transition: 'box-shadow 0.2s, transform 0.15s',
-            }}
-            onMouseEnter={e => { e.currentTarget.style.boxShadow = '0 0 20px rgba(0,212,110,0.65)'; e.currentTarget.style.transform = 'scale(1.04)' }}
-            onMouseLeave={e => { e.currentTarget.style.boxShadow = '0 0 12px rgba(0,212,110,0.4)'; e.currentTarget.style.transform = 'scale(1)' }}
-          >
-            Watch Live →
-          </button>
-        </div>
-      </section>
+          Featured
+        </h2>
 
-      {/* ════════════════════════════════════════════════════
-          TICKER BAR
-          ════════════════════════════════════════════════════ */}
+        {/* Decorative star — bottom */}
+        <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#f0b429" style={{ opacity: 0.9 }}>
+            <path d="M12 2 L13.5 10.5 L22 12 L13.5 13.5 L12 22 L10.5 13.5 L2 12 L10.5 10.5 Z"/>
+          </svg>
+        </div>
+
+        {/* 2-col photo-style card grid */}
+        <div style={{
+          display: 'grid', gridTemplateColumns: '1fr 1fr',
+          gap: '2px', margin: '0',
+        }}>
+          {FEATURED.map((card, i) => (
+            <button
+              key={card.id}
+              onClick={() => onNavigate(i % 2 === 0 ? 'experience' : 'insights')}
+              style={{
+                position: 'relative', overflow: 'hidden',
+                aspectRatio: '1 / 1.05',
+                background: 'none', border: 'none', cursor: 'pointer', padding: 0,
+              }}
+            >
+              {/* Video/image background */}
+              {i === 0 ? (
+                <video
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  src={highlightsVideo} autoPlay muted loop playsInline
+                />
+              ) : i === 1 ? (
+                <video
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  src={mockVideo} autoPlay muted loop playsInline
+                />
+              ) : (
+                <div style={{
+                  width: '100%', height: '100%',
+                  background: i === 2
+                    ? 'linear-gradient(135deg, #1a4a2a 0%, #0d2b1a 100%)'
+                    : 'linear-gradient(135deg, #0d3320 0%, #061809 100%)',
+                }} />
+              )}
+
+              {/* Gradient overlay */}
+              <div style={{
+                position: 'absolute', inset: 0,
+                background: 'linear-gradient(to top, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.08) 60%)',
+              }} />
+
+              {/* Text */}
+              <div style={{
+                position: 'absolute', bottom: '0.7rem', left: '0.7rem', right: '0.7rem',
+              }}>
+                <div style={{
+                  fontSize: '0.52rem', fontWeight: 700, color: '#4ade80',
+                  letterSpacing: '0.18em', textTransform: 'uppercase', marginBottom: '3px',
+                }}>
+                  {card.tag}
+                </div>
+                <div style={{
+                  fontSize: '0.8rem', fontWeight: 700, color: '#fff', lineHeight: 1.25,
+                }}>
+                  {card.title}
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* ══════════════════════════════════════════════════════
+          TONIGHT'S GAME STRIP
+          ══════════════════════════════════════════════════════ */}
       <div style={{
-        background: 'rgba(1,8,20,0.95)',
-        padding: '0.65rem 1.5rem',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        gap: '2rem', flexWrap: 'wrap',
+        background: '#fff',
+        borderTop: '1px solid var(--border)',
+        padding: '0.9rem 1.1rem',
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        gap: '0.75rem', flexWrap: 'wrap',
       }}>
-        {[
-          '🟢 SEA leads 96–88 · 4th QTR 2:14',
-          'G. Payton — 18 pts · 8 ast · 4 stl',
-          'S. Kemp — 22 pts · 11 reb',
-          'Crowd: KeyArena sellout',
-          'Next: SEA @ CHI · Nov 20',
-        ].map(item => (
-          <span key={item} style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 600, letterSpacing: '0.06em', whiteSpace: 'nowrap' }}>
-            {item}
-          </span>
-        ))}
+        <div>
+          <div style={{ fontSize: '0.58rem', fontWeight: 700, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--green)', marginBottom: '2px' }}>
+            Tonight
+          </div>
+          <div style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--text)' }}>
+            SuperSonics vs Chicago Bulls
+          </div>
+          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '1px' }}>
+            7:30 PM PT · KeyArena
+          </div>
+        </div>
+        <button
+          onClick={() => onNavigate('experience')}
+          style={{
+            background: 'var(--green)', color: '#fff', border: 'none',
+            borderRadius: '8px', padding: '0.55rem 1.1rem',
+            fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer',
+            boxShadow: '0 2px 8px rgba(0,132,61,0.3)',
+            whiteSpace: 'nowrap', transition: 'box-shadow 0.15s, transform 0.15s',
+          }}
+          onMouseEnter={e => { e.currentTarget.style.boxShadow = '0 4px 14px rgba(0,132,61,0.4)'; e.currentTarget.style.transform = 'scale(1.03)' }}
+          onMouseLeave={e => { e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,132,61,0.3)'; e.currentTarget.style.transform = 'scale(1)' }}
+        >
+          Watch Live →
+        </button>
+      </div>
+
+      {/* Powered by IBM */}
+      <div style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        gap: '6px', padding: '1rem 0 1.25rem', opacity: 0.5,
+        background: '#fff',
+      }}>
+        <span style={{ fontSize: '0.6rem', color: 'var(--text-muted)', fontWeight: 500 }}>Powered by</span>
+        <img src={ibmLogo} alt="IBM" style={{ height: '11px' }} />
       </div>
     </div>
   )

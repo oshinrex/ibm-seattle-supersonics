@@ -6,26 +6,58 @@ export default function ExperiencePage({ onNavigateToTickets }) {
   return (
     <div style={{
       display: 'flex', flexDirection: 'column',
-      height: '100svh', background: '#000',
-      paddingTop: '52px', overflow: 'hidden',
+      height: 'calc(100svh - 60px)', background: 'var(--surface)',
+      paddingTop: '56px', overflow: 'hidden',
     }}>
 
-      {/* ── Scoreboard bar ──────────────────────────────────── */}
+      {/* ── Header bar: LIVE GAME EXPERIENCE label + Scoreboard ── */}
       <div style={{
-        flexShrink: 0, display: 'flex', justifyContent: 'center', alignItems: 'center',
-        padding: '0.5rem 1rem',
-        borderBottom: '1px solid rgba(255,255,255,0.06)',
-        background: 'rgba(1,8,20,0.95)',
+        flexShrink: 0,
+        background: 'var(--bg)',
+        borderBottom: '1px solid var(--border)',
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        padding: '0.55rem 1.25rem',
+        gap: '1rem', flexWrap: 'wrap',
       }}>
+        {/* Left: live label */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: '6px',
+            background: '#fff0f0', border: '1px solid #fecaca',
+            borderRadius: '6px', padding: '3px 10px',
+          }}>
+            <span style={{
+              width: '7px', height: '7px', borderRadius: '50%', background: '#ef4444',
+              display: 'inline-block', animation: 'livePulse 1.2s ease infinite',
+            }} />
+            <span style={{ fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.1em', color: '#dc2626', textTransform: 'uppercase' }}>
+              Live
+            </span>
+          </div>
+          <div>
+            <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+              Live Game Experience
+            </div>
+            <div style={{ fontSize: '0.6rem', color: 'var(--text-muted)' }}>KeyArena · Seattle · 2025–26</div>
+          </div>
+        </div>
+
+        {/* Centre: Scoreboard */}
         <Scoreboard />
+
+        {/* Right: quarter info */}
+        <div style={{ textAlign: 'right' }}>
+          <div style={{ fontSize: '0.6rem', color: 'var(--text-muted)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>Quarter</div>
+          <div style={{ fontSize: '0.88rem', fontWeight: 800, color: 'var(--text)' }}>4th · 2:14</div>
+        </div>
       </div>
 
-      {/* ── Main split ──────────────────────────────────────── */}
+      {/* ── Main split: video left, chat right ──────────────────── */}
       <div className="exp-split" style={{
         flex: 1, display: 'flex', minHeight: 0, overflow: 'hidden',
       }}>
 
-        {/* Video — takes remaining width on desktop, fixed height on mobile */}
+        {/* Video pane */}
         <div className="exp-video" style={{
           flex: 1, position: 'relative', background: '#000', minWidth: 0,
         }}>
@@ -36,39 +68,23 @@ export default function ExperiencePage({ onNavigateToTickets }) {
             poster="https://images.unsplash.com/photo-1546519638-68e109498ffc?w=1600&q=80"
           />
 
-          {/* Right-side vignette for desktop readability */}
+          {/* Subtle right-edge vignette for readability */}
           <div style={{
             position: 'absolute', inset: 0, pointerEvents: 'none',
-            background: 'linear-gradient(to right, rgba(0,0,0,0.12) 0%, transparent 25%, transparent 65%, rgba(0,0,0,0.5) 100%)',
+            background: 'linear-gradient(to right, transparent 70%, rgba(0,0,0,0.35) 100%)',
           }} />
 
-          {/* Live badge */}
-          <div style={{
-            position: 'absolute', top: '0.75rem', left: '0.75rem',
-            display: 'flex', alignItems: 'center', gap: '6px',
-            background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(8px)',
-            border: '1px solid rgba(0,212,110,0.3)',
-            borderRadius: '6px', padding: '4px 10px',
-          }}>
-            <span style={{
-              width: '7px', height: '7px', borderRadius: '50%', background: '#ff3b3b',
-              display: 'inline-block', animation: 'insightBlink 1s ease infinite',
-            }} />
-            <span style={{ fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.12em', color: '#fff', textTransform: 'uppercase' }}>
-              Live
-            </span>
-          </div>
-
-          {/* Game label — bottom-left, hidden on mobile to save space */}
+          {/* Game label overlay — bottom left */}
           <div className="exp-game-label" style={{
-            position: 'absolute', bottom: '0.9rem', left: '0.9rem', pointerEvents: 'none',
+            position: 'absolute', bottom: '1rem', left: '1rem', pointerEvents: 'none',
           }}>
-            <div style={{ fontSize: '0.6rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--green)', fontWeight: 700, opacity: 0.85 }}>
-              KeyArena · Seattle
-            </div>
-            <div style={{ fontSize: 'clamp(0.9rem, 2.5vw, 1.4rem)', fontWeight: 900, color: '#fff', lineHeight: 1.1, marginTop: '2px', textShadow: '0 2px 16px rgba(0,0,0,0.8)' }}>
-              Seattle SuperSonics<br />
-              <span style={{ color: 'var(--green)' }}>1995 – 96 Season</span>
+            <div className="glass" style={{ padding: '0.65rem 1rem', borderRadius: '10px' }}>
+              <div style={{ fontSize: '0.58rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#4ade80', fontWeight: 700, opacity: 0.9 }}>
+                Seattle SuperSonics
+              </div>
+              <div style={{ fontSize: 'clamp(0.82rem, 2vw, 1.1rem)', fontWeight: 800, color: '#fff', lineHeight: 1.2, marginTop: '2px', textShadow: '0 2px 12px rgba(0,0,0,0.7)' }}>
+                1995 – 96 Season
+              </div>
             </div>
           </div>
         </div>
@@ -76,34 +92,19 @@ export default function ExperiencePage({ onNavigateToTickets }) {
         {/* Chat sidebar */}
         <div className="exp-chat" style={{
           width: '360px', flexShrink: 0, display: 'flex', flexDirection: 'column',
-          borderLeft: '1px solid rgba(255,255,255,0.07)',
-          background: 'rgba(1,8,20,0.97)', overflow: 'hidden',
+          borderLeft: '1px solid var(--border)',
+          background: 'var(--bg)', overflow: 'hidden',
         }}>
           <ChatPanel onNavigateToTickets={onNavigateToTickets} inSidebar />
         </div>
       </div>
 
       <style>{`
-        /* ── Mobile: video on top (40%), chat below (60%) ── */
         @media (max-width: 768px) {
-          .exp-split {
-            flex-direction: column !important;
-          }
-          .exp-video {
-            flex: none !important;
-            height: 38% !important;
-            width: 100% !important;
-          }
-          .exp-chat {
-            flex: 1 !important;
-            width: 100% !important;
-            border-left: none !important;
-            border-top: 1px solid rgba(255,255,255,0.07) !important;
-            min-height: 0;
-          }
-          .exp-game-label {
-            display: none !important;
-          }
+          .exp-split { flex-direction: column !important; }
+          .exp-video { flex: none !important; height: 40% !important; width: 100% !important; }
+          .exp-chat { flex: 1 !important; width: 100% !important; border-left: none !important; border-top: 1px solid var(--border) !important; min-height: 0; }
+          .exp-game-label { display: none !important; }
         }
       `}</style>
     </div>

@@ -1,6 +1,6 @@
 export default function Scoreboard() {
   return (
-    <div className="glass glass-green scoreboard">
+    <div className="scoreboard">
       {/* Left team */}
       <div className="sb-team">
         <span className="sb-city">SEA</span>
@@ -23,7 +23,7 @@ export default function Scoreboard() {
 
       {/* Right team */}
       <div className="sb-team sb-team-r">
-        <span className="sb-city">CHI</span>
+        <span className="sb-city" style={{ color: 'var(--text-muted)' }}>CHI</span>
         <span className="sb-name">Bulls</span>
       </div>
     </div>

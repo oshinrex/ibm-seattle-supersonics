@@ -58,6 +58,24 @@ function ChatMessage({ msg, onFindTickets }) {
   )
 }
 
+/* ── Mic icon (visual only) ───────────────────────────── */
+function MicIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+      <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+      <line x1="12" y1="19" x2="12" y2="23"/>
+      <line x1="8" y1="23" x2="16" y2="23"/>
+    </svg>
+  )
+}
+
+/* ── Example prompts ──────────────────────────────────── */
+const EXAMPLE_PROMPTS = [
+  'How much ground has the player covered?',
+  'What was the last scoring run?',
+]
+
 /* ─────────────────────────────────────────────────────────
    Main chat panel
    inSidebar=true  → fills its flex parent, no minimize, no border-radius
@@ -83,16 +101,16 @@ export default function ChatPanel({ onNavigateToTickets, inSidebar = false }) {
     endRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, isTyping])
 
-  function send() {
-    const text = inputValue.trim()
-    if (!text || isTyping) return
+  function send(text) {
+    const msg = (text ?? inputValue).trim()
+    if (!msg || isTyping) return
 
-    setMessages(prev => [...prev, { id: Date.now(), role: 'user', text }])
+    setMessages(prev => [...prev, { id: Date.now(), role: 'user', text: msg }])
     setInputValue('')
     setIsTyping(true)
 
     setTimeout(() => {
-      const result = getAIReply(text)
+      const result = getAIReply(msg)
       const nextCount = aiMsgCount + 1
       const showCTA = nextCount >= FIND_TICKETS_TRIGGER
 
@@ -120,7 +138,36 @@ export default function ChatPanel({ onNavigateToTickets, inSidebar = false }) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() }
   }
 
-  /* ── Floating / minimisable mode (Experience page overlay) ── */
+  const inputBar = (
+    <div className="chat-input-bar" style={{ flexShrink: 0 }}>
+      <button className="mic-btn" aria-label="Voice input" title="Voice input">
+        <MicIcon />
+      </button>
+      <input
+        type="text"
+        value={inputValue}
+        onChange={e => setInputValue(e.target.value)}
+        onKeyDown={handleKey}
+        placeholder="Ask about the game…"
+        disabled={isTyping}
+        className="chat-input"
+        autoComplete="off"
+      />
+      <button
+        onClick={() => send()}
+        disabled={isTyping || !inputValue.trim()}
+        className="send-btn"
+        aria-label="Send"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13" />
+          <polygon points="22 2 15 22 11 13 2 9 22 2" />
+        </svg>
+      </button>
+    </div>
+  )
+
+  /* ── Floating / minimisable mode ── */
   if (!inSidebar) {
     if (!open) {
       return (
@@ -129,9 +176,9 @@ export default function ChatPanel({ onNavigateToTickets, inSidebar = false }) {
           style={{
             position: 'relative', width: '56px', height: '56px', borderRadius: '9999px',
             background: 'var(--green)', border: 'none', cursor: 'pointer',
-            boxShadow: '0 0 20px rgba(0,212,110,0.6)',
+            boxShadow: '0 4px 16px rgba(0,132,61,0.4)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: '0.65rem', fontWeight: 900, letterSpacing: '0.04em', color: '#000'
+            fontSize: '0.65rem', fontWeight: 900, letterSpacing: '0.04em', color: '#fff'
           }}
           aria-label="Open Sideline AI"
         >AI</button>
@@ -141,7 +188,7 @@ export default function ChatPanel({ onNavigateToTickets, inSidebar = false }) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', alignItems: 'flex-end' }}>
         {insight && <LiveInsight data={insight} />}
-        <div className="glass glass-green chat-panel">
+        <div className="chat-panel">
           <div className="chat-header">
             <div className="chat-header-left">
               <span className="chat-live-dot" />
@@ -163,12 +210,7 @@ export default function ChatPanel({ onNavigateToTickets, inSidebar = false }) {
             )}
             <div ref={endRef} />
           </div>
-          <div className="chat-input-bar">
-            <input type="text" value={inputValue} onChange={e => setInputValue(e.target.value)} onKeyDown={handleKey} placeholder="Ask about the game…" disabled={isTyping} className="chat-input" autoComplete="off" />
-            <button onClick={send} disabled={isTyping || !inputValue.trim()} className="send-btn" aria-label="Send">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" /></svg>
-            </button>
-          </div>
+          {inputBar}
         </div>
       </div>
     )
@@ -176,10 +218,10 @@ export default function ChatPanel({ onNavigateToTickets, inSidebar = false }) {
 
   /* ── Sidebar mode: fills parent flex column completely ── */
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', background: 'var(--bg)' }}>
 
       {/* Header */}
-      <div className="chat-header" style={{ flexShrink: 0 }}>
+      <div className="chat-header" style={{ flexShrink: 0, borderRadius: 0 }}>
         <div className="chat-header-left">
           <span className="chat-live-dot" />
           <span className="chat-title">Sideline AI</span>
@@ -187,7 +229,7 @@ export default function ChatPanel({ onNavigateToTickets, inSidebar = false }) {
         {insight && (
           <div style={{
             display: 'flex', alignItems: 'center', gap: '6px',
-            background: 'rgba(0,212,110,0.08)', border: '1px solid rgba(0,212,110,0.2)',
+            background: 'var(--green-light)', border: '1px solid var(--green-border)',
             borderRadius: '6px', padding: '3px 8px',
           }}>
             <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: 'var(--green)', animation: 'insightBlink 1.2s ease infinite', display: 'inline-block' }} />
@@ -202,9 +244,9 @@ export default function ChatPanel({ onNavigateToTickets, inSidebar = false }) {
       {insight && (
         <div style={{
           flexShrink: 0,
-          display: 'flex', gap: '0', overflow: 'hidden',
-          borderBottom: '1px solid rgba(255,255,255,0.06)',
-          background: 'rgba(0,212,110,0.04)',
+          display: 'flex', overflow: 'hidden',
+          borderBottom: '1px solid var(--border)',
+          background: 'var(--green-light)',
         }}>
           {[
             ['Shot Dist.', insight.distance],
@@ -213,12 +255,39 @@ export default function ChatPanel({ onNavigateToTickets, inSidebar = false }) {
           ].map(([label, val]) => (
             <div key={label} style={{
               flex: 1, padding: '0.4rem 0.6rem',
-              borderRight: '1px solid rgba(255,255,255,0.05)',
+              borderRight: '1px solid var(--border-soft)',
               display: 'flex', flexDirection: 'column', gap: '1px'
             }}>
               <span style={{ fontSize: '0.56rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>{label}</span>
-              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#fff' }}>{val}</span>
+              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--green)' }}>{val}</span>
             </div>
+          ))}
+        </div>
+      )}
+
+      {/* Example prompts — shown when no user messages yet */}
+      {messages.length === 1 && (
+        <div style={{
+          flexShrink: 0,
+          padding: '0.6rem 0.85rem',
+          borderBottom: '1px solid var(--border-soft)',
+          display: 'flex', gap: '0.45rem', flexWrap: 'wrap',
+        }}>
+          {EXAMPLE_PROMPTS.map(prompt => (
+            <button
+              key={prompt}
+              onClick={() => send(prompt)}
+              style={{
+                background: 'var(--surface)', border: '1px solid var(--border)',
+                borderRadius: '20px', padding: '4px 10px',
+                fontSize: '0.65rem', color: 'var(--text-muted)', cursor: 'pointer',
+                fontWeight: 500, transition: 'border-color 0.15s, color 0.15s',
+              }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--green-border)'; e.currentTarget.style.color = 'var(--green)' }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text-muted)' }}
+            >
+              {prompt}
+            </button>
           ))}
         </div>
       )}
@@ -246,8 +315,11 @@ export default function ChatPanel({ onNavigateToTickets, inSidebar = false }) {
         <div ref={endRef} />
       </div>
 
-      {/* Input bar */}
-      <div className="chat-input-bar" style={{ flexShrink: 0 }}>
+      {/* Input bar with mic */}
+      <div className="chat-input-bar" style={{ flexShrink: 0, borderRadius: 0 }}>
+        <button className="mic-btn" aria-label="Voice input" title="Voice input">
+          <MicIcon />
+        </button>
         <input
           type="text"
           value={inputValue}
@@ -259,7 +331,7 @@ export default function ChatPanel({ onNavigateToTickets, inSidebar = false }) {
           autoComplete="off"
         />
         <button
-          onClick={send}
+          onClick={() => send()}
           disabled={isTyping || !inputValue.trim()}
           className="send-btn"
           aria-label="Send"
